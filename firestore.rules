@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+  function settings() { return get(/databases/$(database)/documents/settings/public).data; }
+  function answer(v) { return v == null || (v is int && v >= -1 && v <= 5); }
+  function validAnswers(a) { return a is list && a.size() == 60 &&
+    answer(a[0]) &&
+    answer(a[1]) &&
+    answer(a[2]) &&
+    answer(a[3]) &&
+    answer(a[4]) &&
+    answer(a[5]) &&
+    answer(a[6]) &&
+    answer(a[7]) &&
+    answer(a[8]) &&
+    answer(a[9]) &&
+    answer(a[10]) &&
+    answer(a[11]) &&
+    answer(a[12]) &&
+    answer(a[13]) &&
+    answer(a[14]) &&
+    answer(a[15]) &&
+    answer(a[16]) &&
+    answer(a[17]) &&
+    answer(a[18]) &&
+    answer(a[19]) &&
+    answer(a[20]) &&
+    answer(a[21]) &&
+    answer(a[22]) &&
+    answer(a[23]) &&
+    answer(a[24]) &&
+    answer(a[25]) &&
+    answer(a[26]) &&
+    answer(a[27]) &&
+    answer(a[28]) &&
+    answer(a[29]) &&
+    answer(a[30]) &&
+    answer(a[31]) &&
+    answer(a[32]) &&
+    answer(a[33]) &&
+    answer(a[34]) &&
+    answer(a[35]) &&
+    answer(a[36]) &&
+    answer(a[37]) &&
+    answer(a[38]) &&
+    answer(a[39]) &&
+    answer(a[40]) &&
+    answer(a[41]) &&
+    answer(a[42]) &&
+    answer(a[43]) &&
+    answer(a[44]) &&
+    answer(a[45]) &&
+    answer(a[46]) &&
+    answer(a[47]) &&
+    answer(a[48]) &&
+    answer(a[49]) &&
+    answer(a[50]) &&
+    answer(a[51]) &&
+    answer(a[52]) &&
+    answer(a[53]) &&
+    answer(a[54]) &&
+    answer(a[55]) &&
+    answer(a[56]) &&
+    answer(a[57]) &&
+    answer(a[58]) &&
+    answer(a[59]); }
+  function validNotes(n) { return n is list && n.size() == 3 && n[0] is string && n[0].size() <= 1500 && n[1] is string && n[1].size() <= 1500 && n[2] is string && n[2].size() <= 1500; }
+  match /admins/{uid} { allow read: if request.auth != null && request.auth.uid == uid; allow write: if false; }
+  match /settings/public { allow get: if true; allow list: if false; allow create, update: if admin() && request.resource.data.keys().hasOnly(['activeCycle','accepting']) && request.resource.data.activeCycle is string && request.resource.data.accepting is bool; allow delete: if false; }
+  match /cycles/{cycle} {
+   allow read: if admin();
+   allow create: if admin() && request.resource.data.keys().hasOnly(['label','version']) && request.resource.data.label is string && request.resource.data.version == 'FCI-1.0';
+   allow update, delete: if false;
+   match /responses/{id} {
+    allow create: if request.auth == null && settings().accepting == true && settings().activeCycle == cycle && exists(/databases/$(database)/documents/cycles/$(cycle)) && request.resource.data.keys().hasOnly(['version','answers','notes']) && request.resource.data.version == 'FCI-1.0' && validAnswers(request.resource.data.answers) && validNotes(request.resource.data.notes);
+    allow read: if admin();
+    allow update, delete: if false;
+   }
+  }
+ }
+}
